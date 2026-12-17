@@ -1,18 +1,116 @@
-<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kanban 31 Follow-Up</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#e07a2e">
+<!DOCTYPE html>
+<html lang="ms"><head><base target="_blank"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kanban 31 Follow-Up</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0e13">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0f1218;color:#e8ecf3;font:16px system-ui,sans-serif;padding:16px;text-align:center}
-img{width:96px;height:96px;border-radius:22px}a,button{border:0;background:#e07a2e;color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 28px;border-radius:12px;cursor:pointer}
-#inst{background:#25a85a;display:none}p{color:#8b96a8;font-size:13px;max-width:330px;margin:0}</style></head>
-<body><img src="icon-192.png" alt=""><h1 style="margin:0;font-size:20px">KANBAN 31 · FOLLOW-UP</h1>
-<button id="inst">⬇ Install app</button>
-<a id="go" href="https://script.google.com/macros/s/AKfycbzAs9IFx-4TV7Jbpla1_EQ_TuojglubiEu2ucIqycth9r9_lQCb_iwGfpaNcCjLZRUp/exec">Buka app</a>
-<p id="tip">Untuk pasang: tekan ⋮ di Chrome → <b>Install app</b> / <b>Add to Home screen</b>. Kemudian buka dari ikon K31 di home screen.</p>
+<style>
+:root{--bg:#0f1218;--card:#171c25;--line:#273042;--tx:#e8ecf3;--mut:#8b96a8;--acc:#e07a2e;--grn:#25a85a;--red:#e05252;--blu:#3b82f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b0e13;border-bottom:2px solid var(--acc);padding:12px 16px}
+h1{margin:0;font-size:18px;letter-spacing:.3px}.sub{color:var(--mut);font-size:12px;margin-top:2px}
+main{max-width:760px;margin:0 auto;padding:12px 16px 120px}
+.stats{display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap}
+.st{flex:1;min-width:90px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.st b{display:block;font-size:20px}.st span{font-size:12px;color:var(--mut)}
+input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--grn);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.card.has-late{border-left-color:var(--red)}
+.ch{display:flex;align-items:center;gap:8px;padding:12px;cursor:pointer}
+.ch .nm{font-weight:700;flex:1}.tag{color:var(--mut);font-size:12px;display:block;font-weight:400;word-break:break-all}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:#232b3a;color:var(--mut);white-space:nowrap}
+.pill.new{background:#2b2350;color:#c4b5fd}.pill.late{background:#4a1f1f;color:#fca5a5}.pill.sent{background:#173b28;color:#86efac}
+.cb{display:none;border-top:1px solid var(--line);padding:12px}.card.open .cb{display:block}
+pre{white-space:pre-wrap;word-break:break-word;background:#0b0e13;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.45 ui-monospace,Consolas,monospace;margin:0 0 10px;max-height:340px;overflow:auto}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{appearance:none;border:0;border-radius:9px;padding:10px 14px;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block;color:#fff;background:#2a3343}
+.b-wa{background:var(--grn)}.b-acc{background:var(--acc)}.b-ghost{background:transparent;border:1px solid var(--line);color:var(--tx)}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#0b0e13;border-top:1px solid var(--line);padding:10px 16px}
+.foot .in{max-width:760px;margin:0 auto;display:flex;gap:8px}.foot button{flex:1}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#111;border:1px solid var(--line);padding:8px 14px;border-radius:9px;display:none;z-index:9}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:8;padding:16px}
+.mb{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:520px;width:100%;max-height:80vh;overflow:auto}
+.mb h3{margin:0 0 8px}.mb ul{padding-left:18px;margin:6px 0 12px;font-size:13px;color:var(--mut)}
+.it{padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px}.it small{color:var(--mut)}
+.late-t{color:#fca5a5}.empty{color:var(--mut);font-size:13px}
+#pin{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:20;padding:16px;text-align:center}
+#pin input{max-width:220px;text-align:center;font-size:22px;letter-spacing:6px}
+#pin img{width:84px;height:84px;border-radius:20px}
+.hb{float:right;background:transparent;border:1px solid var(--line);color:var(--mut);padding:4px 8px;font-size:11px;margin-top:-28px}
+</style></head><body>
+<header><h1>KANBAN 31 · FOLLOW-UP</h1><div class="sub" id="sub">Memuatkan…</div><button class="hb" id="inst" style="display:none">⬇ Install</button></header>
+<div id="pin"><img src="icon-192.png" alt=""><h2 style="margin:0">Masukkan PIN</h2><input id="pv" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••"><button class="b-acc" onclick="savePin()">Masuk</button><div class="empty" id="pe"></div></div>
+<main>
+  <div class="stats" id="stats"></div>
+  <input id="q" placeholder="Cari SC (contoh 935 atau SC-00932)" oninput="search()">
+  <div id="res"></div>
+  <div id="cards"></div>
+</main>
+<div class="foot"><div class="in">
+  <button class="b-ghost" onclick="load()">↻ Refresh</button>
+  <button class="b-ghost" onclick="copyAll()">Copy semua</button>
+  <button class="b-acc" onclick="askFinish()">✅ Selesai hantar</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="mb" id="mb"></div></div>
 <script>
-var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+var D=null,sent={};
+var API="https://script.google.com/macros/s/AKfycbzAs9IFx-4TV7Jbpla1_EQ_TuojglubiEu2ucIqycth9r9_lQCb_iwGfpaNcCjLZRUp/exec",PIN='';
+try{PIN=localStorage.getItem('k31pin')||''}catch(e){}
+function api(a){return fetch(API+'?api='+a+'&pin='+encodeURIComponent(PIN)+'&t='+Date.now(),{redirect:'follow'}).then(function(r){return r.json()}).then(function(d){if(d&&d.error){if(d.error=='PIN salah'){askPin('PIN salah. Cuba lagi.')}throw new Error(d.error)}return d})}
+function askPin(m){$('pin').style.display='flex';$('pe').textContent=m||'';setTimeout(function(){$('pv').focus()},50)}
+function savePin(){PIN=$('pv').value.trim();try{localStorage.setItem('k31pin',PIN)}catch(e){}$('pin').style.display='none';load()}
+
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},2200)}
+function load(){if(!PIN){askPin();return}$('sub').textContent='Memuatkan…';api('data').then(render).catch(function(e){$('sub').textContent='Ralat: '+e.message})}
+function render(d){D=d;
+  $('sub').textContent='Data Sheet · '+d.at;
+  var late=d.depts.reduce(function(a,x){return a+x.late},0);
+  $('stats').innerHTML='<div class="st"><b>'+d.pending+'</b><span>Pending</span></div><div class="st"><b>'+d.news+'</b><span>🆕 Baru</span></div><div class="st"><b>'+late+'</b><span>Lewat</span></div><div class="st"><b>'+d.done.length+'</b><span>Done → archive</span></div>';
+  $('cards').innerHTML=d.depts.map(function(x,i){
+    var cls='card'+(x.late?' has-late':'');
+    return '<div class="'+cls+'" id="c'+i+'"><div class="ch" onclick="tog('+i+')"><div class="nm">'+esc(x.title)+'<span class="tag">'+esc(x.tag||'(tiada tag – isi tab Contacts)')+'</span></div>'
+      +'<span class="pill">'+x.pending+' pending</span>'+(x.news?'<span class="pill new">'+x.news+' 🆕</span>':'')+(x.late?'<span class="pill late">'+x.late+' lewat</span>':'')
+      +(sent[x.dept]?'<span class="pill sent">dihantar</span>':'')+'</div>'
+      +'<div class="cb"><pre>'+esc(x.msg)+'</pre><div class="btns">'
+      +'<button onclick="cp('+i+')">Copy</button>'
+      +'<a class="btn b-wa" href="'+waLink(x.msg)+'" onclick="mark('+i+')">Hantar ke WhatsApp</a>'
+      +(d.link?'<a class="btn b-ghost" href="'+esc(d.link)+'" onclick="cp('+i+')">Copy &amp; Open group</a>':'')
+      +'</div>'+(x.done.length?'<div class="empty" style="margin-top:10px">Done (akan masuk archive): '+x.done.length+' item</div>':'')+'</div></div>';
+  }).join('');
+  search();
+}
+function waLink(t){return 'https://wa.me/?text='+encodeURIComponent(t)}
+function tog(i){$('c'+i).classList.toggle('open')}
+function mark(i){sent[D.depts[i].dept]=1;setTimeout(function(){render(D)},400)}
+function copyText(t){
+  function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){},fb)}else fb();
+  toast('Mesej disalin');
+}
+function cp(i){copyText(D.depts[i].msg);mark(i)}
+function copyAll(){if(!D)return;copyText(D.depts.map(function(x){return x.msg}).join('\n\n'))}
+function search(){
+  var q=$('q').value.replace(/\D/g,'');var r=$('res');
+  if(!D||!q){r.innerHTML='';return}
+  var m=D.items.filter(function(x){return x.sc.replace(/\D/g,'').indexOf(q)>=0});
+  r.innerHTML='<div class="card open" style="border-left-color:var(--blu)"><div class="cb" style="display:block;padding:0">'
+   +(m.length?m.map(function(x){return '<div class="it"><small>'+esc(x.dept)+' · '+esc(x.sc.split(' (')[0])+'</small><br><span class="'+(x.late?'late-t':'')+'">'+(x.isNew?'🆕 ':'')+esc(x.text)+'</span></div>'}).join(''):'<div class="it empty">Tiada item pending untuk SC ini.</div>')+'</div></div>';
+}
+function modal(h){$('mb').innerHTML=h;$('modal').style.display='flex'}
+function closeM(){$('modal').style.display='none'}
+function askFinish(){if(!D)return;
+  modal('<h3>Selesai hantar?</h3><p class="empty">'+(D.done.length?D.done.length+' item Done akan dipindah ke Done / Archive (di bawah SC yang sama). Tanda 🆕 akan direset untuk update seterusnya.':'Tiada item Done. Hanya tanda 🆕 akan direset.')+'</p>'
+   +(D.done.length?'<ul>'+D.done.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')
+   +'<div class="btns"><button class="b-ghost" onclick="closeM()">Batal</button><button class="b-acc" onclick="finish()">Ya, teruskan</button></div>')}
+function finish(){modal('<h3>Sedang pindah…</h3><p class="empty">Jangan tutup page ini.</p>');
+  api('finish').then(function(r){sent={};
+    modal('<h3>'+(r.ok?'Siap ✅':'Perlu semak ⚠️')+'</h3><p>'+esc(r.msg)+'</p>'+((r.problems||[]).length?'<ul>'+r.problems.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')
+      +((r.moved||[]).length?'<ul>'+r.moved.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+'<button onclick="closeM()">Tutup</button>');load()})
+   .catch(function(e){modal('<h3>Ralat</h3><p>'+esc(e.message)+'</p><button onclick="closeM()">Tutup</button>')})}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-var ev=null,b=document.getElementById('inst');
-addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;b.style.display='inline-block'});
-b.onclick=function(){if(ev){ev.prompt();ev=null;b.style.display='none'}};
-if(standalone){document.getElementById('tip').textContent='Membuka app…';setTimeout(function(){location.href=document.getElementById('go').href},300)}
+var ev=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;$('inst').style.display='inline-block'});
+$('inst').onclick=function(){if(ev){ev.prompt();ev=null;$('inst').style.display='none'}};
+$('pv').addEventListener('keydown',function(e){if(e.key=='Enter')savePin()});
+load();
 </script></body></html>
