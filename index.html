@@ -38,6 +38,21 @@ button,.btn{appearance:none;border:0;border-radius:9px;padding:10px 14px;font-we
 .hb{float:right;background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;padding:4px 8px;font-size:11px;margin-top:-28px}
 .seg{display:flex;gap:6px;margin:4px 0 8px}.seg button{flex:1;background:#fff;color:#7c2d12;border:1px solid #fdba74;padding:9px;font-weight:600}.seg button.on{background:#c2410c;color:#fff;border-color:#c2410c}#kD.on{background:#6b21a8;border-color:#6b21a8}
 #aExW{margin:8px 0 12px}#aExW summary{font-weight:700;color:#9a3412;padding:6px 0;cursor:pointer}.ei{background:#fff;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;margin:8px 0}.ei .eh{font-size:14px;margin-bottom:6px}.ei .eh small{color:#c2410c;font-weight:700}.ei .row2{margin-top:4px}.ei button{margin-top:8px;width:100%}.ei.sv{opacity:.55}
+.pf{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}.pf button{flex:1;min-width:70px;padding:7px 6px;font-size:12px;border:1px solid rgba(0,0,0,.08)}.pf button b{display:block;font-size:18px}.pf button.on{outline:3px solid #7c2d12}
+.f-all{background:#fff;color:#7c2d12}.f-u{background:#f4cccc;color:#990000}.f-p{background:#fff1cc;color:#7f6000}.f-o{background:#d9ead3;color:#264f11}.f-s{background:#d9ead3;color:#264f11}.f-d{background:#ede8ff;color:#5c21b5}
+.sc{border:2px solid #b45309;border-radius:10px;margin:0 0 12px;background:#fff;overflow:hidden;font-family:Roboto,system-ui,sans-serif}
+.sch{padding:9px 11px;background:#d8e7f8;color:#1c4487;cursor:pointer}.sch .t{font-weight:700;font-size:14px}
+.sch .m{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin-top:4px;font-weight:700;align-items:center}
+.sc.p-Urgent .sch{background:#f4cccc;color:#990000}.sc.p-Perhatian .sch{background:#fff1cc;color:#7f6000}.sc.p-OK .sch,.sc.p-Siap .sch{background:#d9ead3;color:#264f11}.sc.p-Defect .sch{background:#ede8ff;color:#5c21b5}
+.lw{color:#cc2121}.pb{display:inline-block;width:54px;height:7px;border-radius:4px;background:rgba(0,0,0,.12);vertical-align:middle;margin-right:4px;overflow:hidden}.pb i{display:block;height:100%;background:currentColor}
+.badge{padding:1px 8px;border-radius:99px;background:rgba(255,255,255,.7)}
+.scb{display:block}.sc.cl .scb{display:none}
+.dp{background:#fbe4cd;color:#b55e05;font-weight:700;font-size:13px;padding:5px 11px 5px 22px;border-top:1px solid #ede5dd}
+.si{padding:7px 11px 7px 36px;border-top:1px solid #ede5dd;font-size:13px;cursor:pointer}.si:active{background:#fff3e8}
+.si .sm{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12px;color:#555;margin-top:2px}
+.j-RSC{color:#db2626;font-weight:700}.j-Baru{color:#199a4c;font-weight:700}.j-Add-on{color:#f27f00;font-weight:700}
+.s-Done{color:#199a4c;font-weight:700}.s-Hold{color:#db2626;font-weight:700}.s-Pending{color:#999}.s-Balik{color:#db2626;font-weight:700}
+.sep{background:#6b21a8;color:#fff;font-weight:700;padding:8px 12px;border-radius:8px;margin:16px 0 10px;letter-spacing:.5px}
 .tabs{display:flex;gap:6px;margin-top:10px}.tabs button{flex:1;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);padding:8px}.tabs button.on{background:#fff;color:var(--hdr)}
 .fl{display:block;font-size:12px;color:var(--mut);margin:0 0 4px;font-weight:600}
 select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px;margin-bottom:10px;font-family:inherit}
@@ -48,13 +63,20 @@ select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid
 .scinfo{font-size:13px;margin:-4px 0 12px;padding:8px 10px;border-radius:8px;background:#fff3e8;border:1px dashed var(--line)}
 #vAdd{display:none}
 </style></head><body>
-<header><h1>KANBAN 31 · FOLLOW-UP</h1><div class="sub" id="sub">Memuatkan…</div><button class="hb" id="inst" style="display:none">⬇ Install</button><div class="tabs"><button id="tU" class="on" onclick="view(0)">📨 Update group</button><button id="tA" onclick="view(1)">✏️ Tambah / Edit</button></div></header>
+<header><h1>KANBAN 31 · FOLLOW-UP</h1><div class="sub" id="sub">Memuatkan…</div><button class="hb" id="inst" style="display:none">⬇ Install</button><div class="tabs"><button id="tU" class="on" onclick="view(0)">📨 Update group</button><button id="tB" onclick="view(2)">📋 By SC</button><button id="tA" onclick="view(1)">✏️ Tambah / Edit</button></div></header>
 <div id="pin"><img src="icon-192.png" alt=""><h2 style="margin:0">Masukkan PIN</h2><input id="pv" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••"><button class="b-acc" onclick="savePin()">Masuk</button><div class="empty" id="pe"></div></div>
 <main id="vUpd">
   <div class="stats" id="stats"></div>
   <input id="q" placeholder="Cari SC (contoh 935 atau SC-00932)" oninput="search()">
   <div id="res"></div>
   <div id="cards"></div>
+</main>
+<main id="vSc" style="display:none">
+  <div class="pf" id="pf"></div>
+  <input id="scq" placeholder="Cari SC / item…" oninput="drawSc()">
+  <div class="btns" style="margin:-4px 0 10px"><button class="b-ghost" onclick="tog(1)">Buka semua</button><button class="b-ghost" onclick="tog(0)">Tutup semua</button><button class="b-ghost" onclick="loadBysc()">⟳ Refresh</button></div>
+  <div id="scBox"><p class="empty">Memuatkan…</p></div>
+  <p class="empty" id="scAt"></p>
 </main>
 <main id="vAdd">
   <label class="fl">Jenis SC</label>
@@ -140,8 +162,10 @@ $('inst').onclick=function(){if(ev){ev.prompt();ev=null;$('inst').style.display=
 $('pv').addEventListener('keydown',function(e){if(e.key=='Enter')savePin()});
 
 var DEF=0,SCS=[],DEPT=[['BOM','BOM'],['SITE SUPERVISOR','Site Supervisor'],['INSTALLER','Installer'],['DEFECT','Defect'],['LOGISTIC','Logistic'],['PRODUCTION','Production'],['PURCHASE & WAREHOUSE','Purchase & Warehouse']];
-function view(i){$('vUpd').style.display=i?'none':'block';$('fUpd').style.display=i?'none':'block';$('vAdd').style.display=i?'block':'none';$('tU').className=i?'':'on';$('tA').className=i?'on':'';
-  if(i){if(!$('aRows').children.length)addRow();if(!SCS.length)loadScs()}}
+function view(i){$('vUpd').style.display=i==0?'block':'none';$('fUpd').style.display=i==0?'block':'none';$('vAdd').style.display=i==1?'block':'none';$('vSc').style.display=i==2?'block':'none';
+  $('tU').className=i==0?'on':'';$('tA').className=i==1?'on':'';$('tB').className=i==2?'on':'';
+  if(i==1){if(!$('aRows').children.length)addRow();if(!SCS.length)loadScs()}
+  if(i==2&&!BY)loadBysc()}
 function kind(i){DEF=i;$('kO').className=i?'':'on';$('kD').className=i?'on':'';$('aTitle').placeholder=i?'(pilihan) contoh: Set B drawer':'(End date: 05/01) - A, B, C';scList();scPick()}
 function scList(){var seen={};$('scList').innerHTML=SCS.filter(function(x){return /D$/.test(x.key)==!!DEF}).map(function(x){var v=x.key.replace(/D$/,'').replace(/P(\d)$/,' P$1');if(seen[v])return'';seen[v]=1;return '<option value="'+esc(v)+'">'+esc(x.title||'')+'</option>'}).join('')}
 function loadScs(){api('scs').then(function(d){SCS=d.scs||[];scList();scPick()}).catch(function(e){toast('Ralat: '+e.message)})}
@@ -171,8 +195,58 @@ function saveEdit(i){var it=EXI[i],d=$('ei'+i),q=function(c){return d.querySelec
   if(!n){toast('Tiada perubahan');return}
   d.className='ei sv';
   fetch(API,{method:'POST',body:JSON.stringify({pin:PIN,api:'edit',edits:[{row:it.row,item:it.item,ch:ch}]})}).then(function(r){return r.json()}).then(function(r){
-    if(r.error)throw new Error(r.error);toast('✅ Disimpan');loadItems(scKey($('aSc').value));load()})
+    if(r.error)throw new Error(r.error);toast('✅ Disimpan');BY=null;loadItems(scKey($('aSc').value));load()})
    .catch(function(e){d.className='ei';modal('<h3>Ralat</h3><p>'+esc(e.message)+'</p><button onclick="closeM();loadItems(scKey($(\'aSc\').value))">Tutup</button>')})}
+var BY=null,BYF='',BYIT=[];
+function fDays(d){if(d===''||d==null)return'';if(typeof d=='string'&&isNaN(+d))return d;d=+d;return d>0?d+' hari kerja lagi':d<0?'Lewat '+(-d)+' hari kerja':'Hari ini'}
+function fPct(p){if(p===''||p==null)return'';if(typeof p=='string'&&/%/.test(p))return p;return Math.round(+p*100)+'%'}
+function loadBysc(){$('scBox').innerHTML='<p class="empty">Memuatkan…</p>';api('bysc').then(function(d){BY=parseBy(d.rows||[]);$('scAt').textContent='Dikira dari Sheet: '+(d.at||'');drawSc()}).catch(function(e){$('scBox').innerHTML='<p class="empty">Ralat: '+esc(e.message)+'</p>'})}
+function parseBy(R){var out=[],cur=null,dp=null,DN={};DEPT.forEach(function(x){DN[x[1]]=x[0]});BYIT=[];
+  for(var i=1;i<R.length;i++){var r=R[i].map(function(x){return x==null?'':x}),a=String(r[0]);
+    if(a=='SC DEFECT'){out.push({sep:1});cur=null;continue}
+    if(a&&!/^\s/.test(a)&&r[8]!==''){cur={t:a,bil:String(r[8]),days:r[9],prog:r[10],prio:String(r[11]||''),d:[]};out.push(cur);continue}
+    if(!cur||!a.trim())continue;
+    if(r[12]===''||r[12]==null){if(/^ {1,5}\S/.test(a)){dp={n:a.trim(),k:DN[a.trim()]||'',it:[]};cur.d.push(dp)}continue}
+    if(!dp)continue;var it={item:a.trim(),update:String(r[1]),jenis:String(r[2]),ets:String(r[3]),s1:String(r[4]),etd:String(r[5]),s2:String(r[6]),remark:String(r[7]),row:+r[12],dept:dp.k,sc:cur.t};
+    it.i=BYIT.length;BYIT.push(it);dp.it.push(it)}
+  return out}
+function pk(p){return p=='Siap install'?'Siap':(p||'')}
+function drawSc(){if(!BY)return;var q=($('scq').value||'').toLowerCase().trim(),C={'':0,Urgent:0,Perhatian:0,OK:0,Siap:0,Defect:0};
+  BY.forEach(function(b){if(!b.sep){C['']++;C[pk(b.prio)]=(C[pk(b.prio)]||0)+1}});
+  var F=[['','Semua','f-all'],['Urgent','Urgent','f-u'],['Perhatian','Perhatian','f-p'],['OK','OK','f-o'],['Siap','Siap install','f-s'],['Defect','Defect','f-d']];
+  $('pf').innerHTML=F.map(function(f){return '<button class="'+f[2]+(BYF==f[0]?' on':'')+'" onclick="BYF=\''+f[0]+'\';drawSc()"><b>'+(C[f[0]]||0)+'</b>'+f[1]+'</button>'}).join('');
+  var h='';BY.forEach(function(b){if(b.sep){if(!BYF||BYF=='Defect')h+='<div class="sep">SC DEFECT</div>';return}
+    if(BYF&&pk(b.prio)!=BYF)return;
+    var hit=!q||b.t.toLowerCase().indexOf(q)>=0,body='';
+    b.d.forEach(function(d){var its=d.it.filter(function(it){return hit||(it.item+' '+it.remark).toLowerCase().indexOf(q)>=0});if(!its.length)return;
+      var pw=d.k=='PURCHASE & WAREHOUSE';body+='<div class="dp">'+esc(d.n)+'</div>'+its.map(function(it){
+        return '<div class="si" onclick="editIt('+it.i+')"><div class="sn">'+esc(it.item)+'</div><div class="sm">'
+        +(it.update?'<span>UPDATE '+esc(it.update)+'</span>':'')+(it.jenis?'<span class="j-'+esc(it.jenis)+'">'+esc(it.jenis)+'</span>':'')
+        +'<span>'+(pw?'ETO':'ETS')+' '+esc(it.ets||'–')+' <span class="s-'+esc(it.s1)+'">'+esc(it.s1)+'</span></span>'
+        +'<span>'+(pw?'ETA':'ETD')+' '+esc(it.etd||'–')+' <span class="s-'+esc(it.s2)+'">'+esc(it.s2)+'</span></span>'
+        +(it.remark?'<span>📝 '+esc(it.remark)+'</span>':'')+'</div></div>'}).join('')});
+    if(!hit&&!body)return;
+    var dy=fDays(b.days),pc=fPct(b.prog),pn=parseInt(pc)||0;
+    h+='<div class="sc p-'+pk(b.prio)+'"><div class="sch" onclick="this.parentNode.classList.toggle(\'cl\')"><div class="t">'+esc(b.t)+'</div><div class="m">'
+      +'<span class="'+(/lewat/i.test(b.bil)?'lw':'')+'">'+esc(b.bil)+'</span>'+(dy?'<span class="'+(/lewat/i.test(dy)?'lw':'')+'">⏱ '+esc(dy)+'</span>':'')
+      +(pc?'<span><span class="pb"><i style="width:'+Math.min(100,pn)+'%"></i></span>'+esc(pc)+'</span>':'')+(b.prio?'<span class="badge">'+esc(b.prio)+'</span>':'')
+      +'</div></div><div class="scb">'+body+'</div></div>'});
+  $('scBox').innerHTML=h||'<p class="empty">Tiada SC.</p>'}
+function tog(o){[].forEach.call(document.querySelectorAll('.sc'),function(e){e.classList.toggle('cl',!o)})}
+function editIt(i){var it=BYIT[i],pw=it.dept=='PURCHASE & WAREHOUSE';
+  modal('<h3 style="font-size:15px">'+esc(it.item)+'</h3><p class="empty" style="margin:0 0 8px">'+esc(it.sc)+'</p><div class="ei" id="eiB" style="border:0;padding:0">'
+   +'<div class="row2"><div><label class="fl">'+(pw?'ETO':'ETS')+'</label>'+dIn('eEts',it.ets)+'</div><div><label class="fl">Status</label>'+sSel('eS1',it.s1)+'</div></div>'
+   +'<div class="row2"><div><label class="fl">'+(pw?'ETA':'ETD')+'</label>'+dIn('eEtd',it.etd)+'</div><div><label class="fl">Status</label>'+sSel('eS2',it.s2)+'</div></div>'
+   +'<div class="row2"><div><label class="fl">Jenis</label><select class="eJ">'+['','RSC','Baru','Add-on'].map(function(x){return '<option'+(x==it.jenis?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div><div><label class="fl">Remark</label><input class="eRem" list="remList" value="'+esc(it.remark)+'"></div></div>'
+   +'<div class="btns" style="margin-top:10px"><button class="b-acc" style="flex:1" onclick="saveBy('+i+')">💾 Simpan</button><button class="b-ghost" onclick="closeM()">Batal</button></div></div>')}
+function saveBy(i){var it=BYIT[i],d=$('eiB'),q=function(c){return d.querySelector(c)};
+  var nv={ets:rd(q('.eEts')),s1:q('.eS1').value,etd:rd(q('.eEtd')),s2:q('.eS2').value,jenis:q('.eJ').value,remark:q('.eRem').value.trim()},ch={},n=0;
+  Object.keys(nv).forEach(function(f){if((nv[f]||'')!=(it[f]||'')&&!(it[f]&&ymd(it[f])&&nv[f]&&ymd(nv[f])==ymd(it[f]))){ch[f]=nv[f];n++}});
+  if(!n){closeM();return}
+  modal('<h3>Sedang simpan…</h3>');
+  fetch(API,{method:'POST',body:JSON.stringify({pin:PIN,api:'edit',edits:[{row:it.row,item:it.item,ch:ch}]})}).then(function(r){return r.json()}).then(function(r){
+    if(r.error)throw new Error(r.error);closeM();toast('✅ Disimpan');loadBysc();load()})
+   .catch(function(e){modal('<h3>Ralat</h3><p>'+esc(e.message)+'</p><button onclick="closeM();loadBysc()">Tutup</button>')})}
 function addRow(){var n=$('aRows').children.length,last=$('aRows').lastElementChild,d=document.createElement('div');d.className='ir';
   var dep=last?last.querySelector('.dDept').value:'PRODUCTION';
   d.innerHTML='<h4>Item '+(n+1)+'</h4><button class="x" onclick="this.parentNode.remove();renum()">✕</button>'
@@ -192,7 +266,7 @@ function saveItems(){var k=scKey($('aSc').value);if(!k){toast('Isi nombor SC dul
   fetch(API,{method:'POST',body:JSON.stringify({pin:PIN,api:'add',sc:k,defect:DEF?1:0,title:$('aNew').style.display=='block'?$('aTitle').value.trim():'',items:items})})
    .then(function(r){return r.json()}).then(function(r){if(r.error)throw new Error(r.error);
      modal('<h3>Siap ✅</h3><p>'+esc(r.msg)+'</p><ul>'+(r.added||[]).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><button onclick="closeM()">Tutup</button>');
-     $('aRows').innerHTML='';addRow();$('aTitle').value='';SCS=[];loadScs();load()})
+     $('aRows').innerHTML='';addRow();$('aTitle').value='';SCS=[];BY=null;loadScs();load()})
    .catch(function(e){modal('<h3>Ralat</h3><p>'+esc(e.message)+'</p><button onclick="closeM()">Tutup</button>')})}
 load();
 </script></body></html>
