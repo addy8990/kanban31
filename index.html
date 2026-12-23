@@ -37,6 +37,7 @@ button,.btn{appearance:none;border:0;border-radius:9px;padding:10px 14px;font-we
 #pin img{width:84px;height:84px;border-radius:20px}
 .hb{float:right;background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;padding:4px 8px;font-size:11px;margin-top:-28px}
 .seg{display:flex;gap:6px;margin:4px 0 8px}.seg button{flex:1;background:#fff;color:#7c2d12;border:1px solid #fdba74;padding:9px;font-weight:600}.seg button.on{background:#c2410c;color:#fff;border-color:#c2410c}#kD.on{background:#6b21a8;border-color:#6b21a8}
+#aExW{margin:8px 0 12px}#aExW summary{font-weight:700;color:#9a3412;padding:6px 0;cursor:pointer}.ei{background:#fff;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;margin:8px 0}.ei .eh{font-size:14px;margin-bottom:6px}.ei .eh small{color:#c2410c;font-weight:700}.ei .row2{margin-top:4px}.ei button{margin-top:8px;width:100%}.ei.sv{opacity:.55}
 .tabs{display:flex;gap:6px;margin-top:10px}.tabs button{flex:1;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);padding:8px}.tabs button.on{background:#fff;color:var(--hdr)}
 .fl{display:block;font-size:12px;color:var(--mut);margin:0 0 4px;font-weight:600}
 select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px;margin-bottom:10px;font-family:inherit}
@@ -47,7 +48,7 @@ select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid
 .scinfo{font-size:13px;margin:-4px 0 12px;padding:8px 10px;border-radius:8px;background:#fff3e8;border:1px dashed var(--line)}
 #vAdd{display:none}
 </style></head><body>
-<header><h1>KANBAN 31 · FOLLOW-UP</h1><div class="sub" id="sub">Memuatkan…</div><button class="hb" id="inst" style="display:none">⬇ Install</button><div class="tabs"><button id="tU" class="on" onclick="view(0)">📨 Update group</button><button id="tA" onclick="view(1)">➕ Tambah item</button></div></header>
+<header><h1>KANBAN 31 · FOLLOW-UP</h1><div class="sub" id="sub">Memuatkan…</div><button class="hb" id="inst" style="display:none">⬇ Install</button><div class="tabs"><button id="tU" class="on" onclick="view(0)">📨 Update group</button><button id="tA" onclick="view(1)">✏️ Tambah / Edit</button></div></header>
 <div id="pin"><img src="icon-192.png" alt=""><h2 style="margin:0">Masukkan PIN</h2><input id="pv" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••"><button class="b-acc" onclick="savePin()">Masuk</button><div class="empty" id="pe"></div></div>
 <main id="vUpd">
   <div class="stats" id="stats"></div>
@@ -62,6 +63,7 @@ select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid
   <input id="aSc" list="scList" placeholder="Taip nombor SC, contoh 935 atau SC-01001 P2" oninput="scPick()" autocomplete="off">
   <datalist id="scList"></datalist><datalist id="remList"><option>Tulis keluar</option><option>Order</option><option>ukur</option><option>check</option></datalist>
   <div class="scinfo" id="aInfo">Pilih atau taip nombor SC.</div>
+  <details id="aExW" open style="display:none"><summary>✏️ Item sedia ada – edit tarikh / status</summary><div id="aEx"></div></details>
   <div id="aNew" style="display:none"><label class="fl">SC baru – maklumat (End date &amp; set)</label><input id="aTitle" placeholder="(End date: 05/01) - A, B, C"></div>
   <div id="aRows"></div>
   <div class="btns" style="margin-bottom:12px"><button class="b-ghost" onclick="addRow()">+ Tambah baris</button></div>
@@ -144,10 +146,33 @@ function kind(i){DEF=i;$('kO').className=i?'':'on';$('kD').className=i?'on':'';$
 function scList(){var seen={};$('scList').innerHTML=SCS.filter(function(x){return /D$/.test(x.key)==!!DEF}).map(function(x){var v=x.key.replace(/D$/,'').replace(/P(\d)$/,' P$1');if(seen[v])return'';seen[v]=1;return '<option value="'+esc(v)+'">'+esc(x.title||'')+'</option>'}).join('')}
 function loadScs(){api('scs').then(function(d){SCS=d.scs||[];scList();scPick()}).catch(function(e){toast('Ralat: '+e.message)})}
 function scKey(v){var m=/^(?:SC\s*-?\s*)?0*(\d+)\s*(?:P\s*(\d))?/i.exec((v||'').trim());return m?'SC-'+('00000'+m[1]).slice(-5)+(m[2]?'P'+m[2]:''):''}
-function scPick(){var k=scKey($('aSc').value),f=null,o=null;SCS.forEach(function(x){if(x.key==k+(DEF?'D':''))f=x;if(x.key==k+(DEF?'':'D'))o=x});
+function scPick(){$('aExW').style.display='none';$('aEx').innerHTML='';var k=scKey($('aSc').value),f=null,o=null;SCS.forEach(function(x){if(x.key==k+(DEF?'D':''))f=x;if(x.key==k+(DEF?'':'D'))o=x});
   if(!k){$('aInfo').textContent='Pilih atau taip nombor SC.';$('aNew').style.display='none';return}
-  if(f&&f.title){$('aInfo').innerHTML='✅ <b>'+esc(f.title)+'</b>';$('aNew').style.display='none'}
+  if(f&&f.title){$('aInfo').innerHTML='✅ <b>'+esc(f.title)+'</b>';$('aNew').style.display='none';loadItems(k)}
   else{var nm=k.replace(/P(\d)$/,' P$1')+(DEF?' (Defect)':'');$('aInfo').innerHTML='🆕 <b>'+esc(nm)+'</b> belum ada dalam Outstanding – '+(DEF?'blok Defect baru akan dibuat. Maklumat tambahan (boleh kosongkan):':'isi maklumat SC di bawah (End date penting untuk prioriti).')+(o&&o.title?'<br><small>ℹ️ Ada sebagai '+(DEF?'ongoing':'Defect')+': '+esc(o.title)+'</small>':'');$('aNew').style.display='block'}}
+var EXK='',EXI=[];
+function ymd(t){var m=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec((t||'').trim());if(!m)return null;var n=new Date(),y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):n.getFullYear(),mo=+m[2];if(!m[3]&&mo<n.getMonth()+1-6)y++;return y+'-'+('0'+mo).slice(-2)+'-'+('0'+m[1]).slice(-2)}
+function dIn(cls,v){var d=v?ymd(v):'';return d===null?'<input class="'+cls+'" value="'+esc(v)+'" placeholder="d/m">':'<input class="'+cls+'" type="date" value="'+d+'">'}
+function sSel(cls,v){var o=['Pending','Done','Hold','Balik'];if(v&&o.indexOf(v)<0)o.unshift(v);return '<select class="'+cls+'"><option value=""></option>'+o.map(function(x){return '<option'+(x==v?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select>'}
+function rd(el){if(!el)return'';return el.type=='date'?dm(el.value):el.value.trim()}
+function loadItems(k){EXK=k+(DEF?'D':'');$('aEx').innerHTML='<p class="empty">Memuatkan item…</p>';$('aExW').style.display='block';
+  var kk=EXK;fetch(API+'?api=items&pin='+encodeURIComponent(PIN)+'&sc='+encodeURIComponent(k)+'&defect='+(DEF?1:0)+'&t='+Date.now()).then(function(r){return r.json()}).then(function(d){if(kk!=EXK)return;if(d.error)throw new Error(d.error);EXI=d.items||[];
+    if(!EXI.length){$('aEx').innerHTML='<p class="empty">Tiada item lagi untuk SC ini.</p>';return}
+    var T={};DEPT.forEach(function(x){T[x[0]]=x[1]});
+    $('aEx').innerHTML=EXI.map(function(it,i){var pw=it.dept=='PURCHASE & WAREHOUSE';return '<div class="ei" id="ei'+i+'"><div class="eh"><small>'+esc(T[it.dept]||it.dept)+'</small> · '+esc(it.item)+(it.jenis?' <span class="empty">('+esc(it.jenis)+')</span>':'')+'</div>'
+      +'<div class="row2"><div><label class="fl">'+(pw?'ETO':'ETS')+'</label>'+dIn('eEts',it.ets)+'</div><div><label class="fl">Status</label>'+sSel('eS1',it.s1)+'</div></div>'
+      +'<div class="row2"><div><label class="fl">'+(pw?'ETA':'ETD')+'</label>'+dIn('eEtd',it.etd)+'</div><div><label class="fl">Status</label>'+sSel('eS2',it.s2)+'</div></div>'
+      +'<label class="fl">Remark</label><input class="eRem" list="remList" value="'+esc(it.remark)+'">'
+      +'<button class="b-acc" onclick="saveEdit('+i+')">💾 Simpan perubahan</button></div>'}).join('')})
+   .catch(function(e){$('aEx').innerHTML='<p class="empty">Ralat: '+esc(e.message)+'</p>'})}
+function saveEdit(i){var it=EXI[i],d=$('ei'+i),q=function(c){return d.querySelector(c)};
+  var nv={ets:rd(q('.eEts')),s1:q('.eS1').value,etd:rd(q('.eEtd')),s2:q('.eS2').value,remark:q('.eRem').value.trim()},ch={},n=0;
+  Object.keys(nv).forEach(function(f){if((nv[f]||'')!=(it[f]||'')&&!(it[f]&&ymd(it[f])&&nv[f]&&ymd(nv[f])==ymd(it[f]))){ch[f]=nv[f];n++}});
+  if(!n){toast('Tiada perubahan');return}
+  d.className='ei sv';
+  fetch(API,{method:'POST',body:JSON.stringify({pin:PIN,api:'edit',edits:[{row:it.row,item:it.item,ch:ch}]})}).then(function(r){return r.json()}).then(function(r){
+    if(r.error)throw new Error(r.error);toast('✅ Disimpan');loadItems(scKey($('aSc').value));load()})
+   .catch(function(e){d.className='ei';modal('<h3>Ralat</h3><p>'+esc(e.message)+'</p><button onclick="closeM();loadItems(scKey($(\'aSc\').value))">Tutup</button>')})}
 function addRow(){var n=$('aRows').children.length,last=$('aRows').lastElementChild,d=document.createElement('div');d.className='ir';
   var dep=last?last.querySelector('.dDept').value:'PRODUCTION';
   d.innerHTML='<h4>Item '+(n+1)+'</h4><button class="x" onclick="this.parentNode.remove();renum()">✕</button>'
