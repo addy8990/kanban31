@@ -36,6 +36,7 @@ button,.btn{appearance:none;border:0;border-radius:9px;padding:10px 14px;font-we
 #pin input{max-width:220px;text-align:center;font-size:22px;letter-spacing:6px}
 #pin img{width:84px;height:84px;border-radius:20px}
 .hb{float:right;background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;padding:4px 8px;font-size:11px;margin-top:-28px}
+.seg{display:flex;gap:6px;margin:4px 0 8px}.seg button{flex:1;background:#fff;color:#7c2d12;border:1px solid #fdba74;padding:9px;font-weight:600}.seg button.on{background:#c2410c;color:#fff;border-color:#c2410c}#kD.on{background:#6b21a8;border-color:#6b21a8}
 .tabs{display:flex;gap:6px;margin-top:10px}.tabs button{flex:1;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);padding:8px}.tabs button.on{background:#fff;color:var(--hdr)}
 .fl{display:block;font-size:12px;color:var(--mut);margin:0 0 4px;font-weight:600}
 select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px;margin-bottom:10px;font-family:inherit}
@@ -55,6 +56,8 @@ select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid
   <div id="cards"></div>
 </main>
 <main id="vAdd">
+  <label class="fl">Jenis SC</label>
+  <div class="seg"><button id="kO" class="on" onclick="kind(0)">🏗️ Ongoing</button><button id="kD" onclick="kind(1)">🛠️ Defect</button></div>
   <label class="fl">Nombor SC</label>
   <input id="aSc" list="scList" placeholder="Taip nombor SC, contoh 935 atau SC-01001 P2" oninput="scPick()" autocomplete="off">
   <datalist id="scList"></datalist><datalist id="remList"><option>Tulis keluar</option><option>Order</option><option>ukur</option><option>check</option></datalist>
@@ -134,15 +137,17 @@ var ev=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault(
 $('inst').onclick=function(){if(ev){ev.prompt();ev=null;$('inst').style.display='none'}};
 $('pv').addEventListener('keydown',function(e){if(e.key=='Enter')savePin()});
 
-var SCS=[],DEPT=[['BOM','BOM'],['SITE SUPERVISOR','Site Supervisor'],['INSTALLER','Installer'],['DEFECT','Defect'],['LOGISTIC','Logistic'],['PRODUCTION','Production'],['PURCHASE & WAREHOUSE','Purchase & Warehouse']];
+var DEF=0,SCS=[],DEPT=[['BOM','BOM'],['SITE SUPERVISOR','Site Supervisor'],['INSTALLER','Installer'],['DEFECT','Defect'],['LOGISTIC','Logistic'],['PRODUCTION','Production'],['PURCHASE & WAREHOUSE','Purchase & Warehouse']];
 function view(i){$('vUpd').style.display=i?'none':'block';$('fUpd').style.display=i?'none':'block';$('vAdd').style.display=i?'block':'none';$('tU').className=i?'':'on';$('tA').className=i?'on':'';
   if(i){if(!$('aRows').children.length)addRow();if(!SCS.length)loadScs()}}
-function loadScs(){api('scs').then(function(d){SCS=d.scs||[];$('scList').innerHTML=SCS.map(function(x){return '<option value="'+esc(x.key.replace(/P(\d)$/,' P$1'))+'">'+esc(x.title||'')+'</option>'}).join('');scPick()}).catch(function(e){toast('Ralat: '+e.message)})}
+function kind(i){DEF=i;$('kO').className=i?'':'on';$('kD').className=i?'on':'';$('aTitle').placeholder=i?'(pilihan) contoh: Set B drawer':'(End date: 05/01) - A, B, C';scList();scPick()}
+function scList(){var seen={};$('scList').innerHTML=SCS.filter(function(x){return /D$/.test(x.key)==!!DEF}).map(function(x){var v=x.key.replace(/D$/,'').replace(/P(\d)$/,' P$1');if(seen[v])return'';seen[v]=1;return '<option value="'+esc(v)+'">'+esc(x.title||'')+'</option>'}).join('')}
+function loadScs(){api('scs').then(function(d){SCS=d.scs||[];scList();scPick()}).catch(function(e){toast('Ralat: '+e.message)})}
 function scKey(v){var m=/^(?:SC\s*-?\s*)?0*(\d+)\s*(?:P\s*(\d))?/i.exec((v||'').trim());return m?'SC-'+('00000'+m[1]).slice(-5)+(m[2]?'P'+m[2]:''):''}
-function scPick(){var k=scKey($('aSc').value),f=null;SCS.forEach(function(x){if(x.key==k)f=x});
+function scPick(){var k=scKey($('aSc').value),f=null,o=null;SCS.forEach(function(x){if(x.key==k+(DEF?'D':''))f=x;if(x.key==k+(DEF?'':'D'))o=x});
   if(!k){$('aInfo').textContent='Pilih atau taip nombor SC.';$('aNew').style.display='none';return}
   if(f&&f.title){$('aInfo').innerHTML='✅ <b>'+esc(f.title)+'</b>';$('aNew').style.display='none'}
-  else{$('aInfo').innerHTML='🆕 <b>'+esc(k.replace(/P(\d)$/,' P$1'))+'</b> belum ada dalam Outstanding – isi maklumat SC di bawah (boleh kosongkan).';$('aNew').style.display='block'}}
+  else{var nm=k.replace(/P(\d)$/,' P$1')+(DEF?' (Defect)':'');$('aInfo').innerHTML='🆕 <b>'+esc(nm)+'</b> belum ada dalam Outstanding – '+(DEF?'blok Defect baru akan dibuat. Maklumat tambahan (boleh kosongkan):':'isi maklumat SC di bawah (End date penting untuk prioriti).')+(o&&o.title?'<br><small>ℹ️ Ada sebagai '+(DEF?'ongoing':'Defect')+': '+esc(o.title)+'</small>':'');$('aNew').style.display='block'}}
 function addRow(){var n=$('aRows').children.length,last=$('aRows').lastElementChild,d=document.createElement('div');d.className='ir';
   var dep=last?last.querySelector('.dDept').value:'PRODUCTION';
   d.innerHTML='<h4>Item '+(n+1)+'</h4><button class="x" onclick="this.parentNode.remove();renum()">✕</button>'
@@ -158,8 +163,8 @@ function dm(v){if(!v)return'';var p=v.split('-');return (+p[2])+'/'+(+p[1])}
 function saveItems(){var k=scKey($('aSc').value);if(!k){toast('Isi nombor SC dulu');return}
   var items=[].map.call($('aRows').children,function(d){return{dept:d.querySelector('.dDept').value,item:d.querySelector('.dItem').value.trim(),jenis:d.querySelector('.dJenis').value,remark:d.querySelector('.dRem').value.trim(),ets:dm(d.querySelector('.dEts').value),etd:dm(d.querySelector('.dEtd').value)}}).filter(function(x){return x.item});
   if(!items.length){toast('Isi sekurang-kurangnya satu item');return}
-  modal('<h3>Sedang simpan…</h3><p class="empty">'+items.length+' item untuk '+esc(k)+'</p>');
-  fetch(API,{method:'POST',body:JSON.stringify({pin:PIN,api:'add',sc:k,title:$('aNew').style.display=='block'?$('aTitle').value.trim():'',items:items})})
+  modal('<h3>Sedang simpan…</h3><p class="empty">'+items.length+' item untuk '+esc(k)+(DEF?' (Defect)':'')+'</p>');
+  fetch(API,{method:'POST',body:JSON.stringify({pin:PIN,api:'add',sc:k,defect:DEF?1:0,title:$('aNew').style.display=='block'?$('aTitle').value.trim():'',items:items})})
    .then(function(r){return r.json()}).then(function(r){if(r.error)throw new Error(r.error);
      modal('<h3>Siap ✅</h3><p>'+esc(r.msg)+'</p><ul>'+(r.added||[]).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><button onclick="closeM()">Tutup</button>');
      $('aRows').innerHTML='';addRow();$('aTitle').value='';SCS=[];loadScs();load()})
