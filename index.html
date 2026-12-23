@@ -36,16 +36,36 @@ button,.btn{appearance:none;border:0;border-radius:9px;padding:10px 14px;font-we
 #pin input{max-width:220px;text-align:center;font-size:22px;letter-spacing:6px}
 #pin img{width:84px;height:84px;border-radius:20px}
 .hb{float:right;background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;padding:4px 8px;font-size:11px;margin-top:-28px}
+.tabs{display:flex;gap:6px;margin-top:10px}.tabs button{flex:1;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);padding:8px}.tabs button.on{background:#fff;color:var(--hdr)}
+.fl{display:block;font-size:12px;color:var(--mut);margin:0 0 4px;font-weight:600}
+select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px;margin-bottom:10px;font-family:inherit}
+.row2{display:flex;gap:8px}.row2>div{flex:1;min-width:0}
+.ir{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;position:relative}
+.ir .x{position:absolute;right:8px;top:8px;background:transparent;color:var(--mut);border:1px solid var(--line);padding:2px 9px}
+.ir h4{margin:0 0 8px;font-size:13px;color:var(--acc)}
+.scinfo{font-size:13px;margin:-4px 0 12px;padding:8px 10px;border-radius:8px;background:#fff3e8;border:1px dashed var(--line)}
+#vAdd{display:none}
 </style></head><body>
-<header><h1>KANBAN 31 · FOLLOW-UP</h1><div class="sub" id="sub">Memuatkan…</div><button class="hb" id="inst" style="display:none">⬇ Install</button></header>
+<header><h1>KANBAN 31 · FOLLOW-UP</h1><div class="sub" id="sub">Memuatkan…</div><button class="hb" id="inst" style="display:none">⬇ Install</button><div class="tabs"><button id="tU" class="on" onclick="view(0)">📨 Update group</button><button id="tA" onclick="view(1)">➕ Tambah item</button></div></header>
 <div id="pin"><img src="icon-192.png" alt=""><h2 style="margin:0">Masukkan PIN</h2><input id="pv" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••"><button class="b-acc" onclick="savePin()">Masuk</button><div class="empty" id="pe"></div></div>
-<main>
+<main id="vUpd">
   <div class="stats" id="stats"></div>
   <input id="q" placeholder="Cari SC (contoh 935 atau SC-00932)" oninput="search()">
   <div id="res"></div>
   <div id="cards"></div>
 </main>
-<div class="foot"><div class="in">
+<main id="vAdd">
+  <label class="fl">Nombor SC</label>
+  <input id="aSc" list="scList" placeholder="Taip nombor SC, contoh 935 atau SC-01001 P2" oninput="scPick()" autocomplete="off">
+  <datalist id="scList"></datalist><datalist id="remList"><option>Tulis keluar</option><option>Order</option><option>ukur</option><option>check</option></datalist>
+  <div class="scinfo" id="aInfo">Pilih atau taip nombor SC.</div>
+  <div id="aNew" style="display:none"><label class="fl">SC baru – maklumat (End date &amp; set)</label><input id="aTitle" placeholder="(End date: 05/01) - A, B, C"></div>
+  <div id="aRows"></div>
+  <div class="btns" style="margin-bottom:12px"><button class="b-ghost" onclick="addRow()">+ Tambah baris</button></div>
+  <button class="b-acc" style="width:100%;padding:14px" onclick="saveItems()">💾 Simpan ke Sheet</button>
+  <p class="empty">Setiap item akan masuk ke bahagian jabatan masing-masing dalam tab Outstanding, di bawah SC yang sama (SC baru akan dibuat kalau belum ada). Status bermula Pending, UPDATE = tarikh hari ini. Tab By SC akan ikut sendiri.</p>
+</main>
+<div class="foot" id="fUpd"><div class="in">
   <button class="b-ghost" onclick="load()">↻ Refresh</button>
   <button class="b-ghost" onclick="copyAll()">Copy semua</button>
   <button class="b-acc" onclick="askFinish()">✅ Selesai hantar</button>
@@ -113,5 +133,36 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 var ev=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;$('inst').style.display='inline-block'});
 $('inst').onclick=function(){if(ev){ev.prompt();ev=null;$('inst').style.display='none'}};
 $('pv').addEventListener('keydown',function(e){if(e.key=='Enter')savePin()});
+
+var SCS=[],DEPT=[['BOM','BOM'],['SITE SUPERVISOR','Site Supervisor'],['INSTALLER','Installer'],['DEFECT','Defect'],['LOGISTIC','Logistic'],['PRODUCTION','Production'],['PURCHASE & WAREHOUSE','Purchase & Warehouse']];
+function view(i){$('vUpd').style.display=i?'none':'block';$('fUpd').style.display=i?'none':'block';$('vAdd').style.display=i?'block':'none';$('tU').className=i?'':'on';$('tA').className=i?'on':'';
+  if(i){if(!$('aRows').children.length)addRow();if(!SCS.length)loadScs()}}
+function loadScs(){api('scs').then(function(d){SCS=d.scs||[];$('scList').innerHTML=SCS.map(function(x){return '<option value="'+esc(x.key.replace(/P(\d)$/,' P$1'))+'">'+esc(x.title||'')+'</option>'}).join('');scPick()}).catch(function(e){toast('Ralat: '+e.message)})}
+function scKey(v){var m=/^(?:SC\s*-?\s*)?0*(\d+)\s*(?:P\s*(\d))?/i.exec((v||'').trim());return m?'SC-'+('00000'+m[1]).slice(-5)+(m[2]?'P'+m[2]:''):''}
+function scPick(){var k=scKey($('aSc').value),f=null;SCS.forEach(function(x){if(x.key==k)f=x});
+  if(!k){$('aInfo').textContent='Pilih atau taip nombor SC.';$('aNew').style.display='none';return}
+  if(f&&f.title){$('aInfo').innerHTML='✅ <b>'+esc(f.title)+'</b>';$('aNew').style.display='none'}
+  else{$('aInfo').innerHTML='🆕 <b>'+esc(k.replace(/P(\d)$/,' P$1'))+'</b> belum ada dalam Outstanding – isi maklumat SC di bawah (boleh kosongkan).';$('aNew').style.display='block'}}
+function addRow(){var n=$('aRows').children.length,last=$('aRows').lastElementChild,d=document.createElement('div');d.className='ir';
+  var dep=last?last.querySelector('.dDept').value:'PRODUCTION';
+  d.innerHTML='<h4>Item '+(n+1)+'</h4><button class="x" onclick="this.parentNode.remove();renum()">✕</button>'
+   +'<label class="fl">Jabatan</label><select class="dDept" onchange="lbl(this)">'+DEPT.map(function(x){return '<option value="'+x[0]+'"'+(x[0]==dep?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>'
+   +'<label class="fl">Item</label><input class="dItem" placeholder="Set A: 2pcs door panel">'
+   +'<div class="row2"><div><label class="fl">Jenis</label><select class="dJenis"><option>RSC</option><option>Baru</option><option>Add-on</option></select></div>'
+   +'<div><label class="fl">Remark</label><input class="dRem" list="remList" placeholder="(pilihan)"></div></div>'
+   +'<div class="row2"><div><label class="fl l1">ETS</label><input class="dEts" type="date"></div><div><label class="fl l2">ETD</label><input class="dEtd" type="date"></div></div>';
+  $('aRows').appendChild(d);lbl(d.querySelector('.dDept'))}
+function lbl(sel){var p=sel.closest('.ir'),pw=sel.value=='PURCHASE & WAREHOUSE';p.querySelector('.l1').textContent=pw?'ETO':'ETS';p.querySelector('.l2').textContent=pw?'ETA':'ETD'}
+function renum(){[].forEach.call($('aRows').children,function(d,i){d.querySelector('h4').textContent='Item '+(i+1)})}
+function dm(v){if(!v)return'';var p=v.split('-');return (+p[2])+'/'+(+p[1])}
+function saveItems(){var k=scKey($('aSc').value);if(!k){toast('Isi nombor SC dulu');return}
+  var items=[].map.call($('aRows').children,function(d){return{dept:d.querySelector('.dDept').value,item:d.querySelector('.dItem').value.trim(),jenis:d.querySelector('.dJenis').value,remark:d.querySelector('.dRem').value.trim(),ets:dm(d.querySelector('.dEts').value),etd:dm(d.querySelector('.dEtd').value)}}).filter(function(x){return x.item});
+  if(!items.length){toast('Isi sekurang-kurangnya satu item');return}
+  modal('<h3>Sedang simpan…</h3><p class="empty">'+items.length+' item untuk '+esc(k)+'</p>');
+  fetch(API,{method:'POST',body:JSON.stringify({pin:PIN,api:'add',sc:k,title:$('aNew').style.display=='block'?$('aTitle').value.trim():'',items:items})})
+   .then(function(r){return r.json()}).then(function(r){if(r.error)throw new Error(r.error);
+     modal('<h3>Siap ✅</h3><p>'+esc(r.msg)+'</p><ul>'+(r.added||[]).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><button onclick="closeM()">Tutup</button>');
+     $('aRows').innerHTML='';addRow();$('aTitle').value='';SCS=[];loadScs();load()})
+   .catch(function(e){modal('<h3>Ralat</h3><p>'+esc(e.message)+'</p><button onclick="closeM()">Tutup</button>')})}
 load();
 </script></body></html>
