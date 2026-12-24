@@ -130,13 +130,15 @@ function render(d){D=d;
 }
 function waLink(t){return 'https://wa.me/?text='+encodeURIComponent(t)}
 function tog(i){$('c'+i).classList.toggle('open')}
-function mark(i){sent[D.depts[i].dept]=1;setTimeout(function(){render(D)},400)}
+function mark(i){sent[D.depts[i].dept]=1;var h=document.querySelector('#c'+i+' .ch');if(h&&!h.querySelector('.pill.sent'))h.insertAdjacentHTML('beforeend','<span class="pill sent">dihantar</span>')}
 function copyText(t){
+  var ok=false;try{var a0=document.createElement('textarea');a0.value=t;a0.setAttribute('readonly','');a0.style.position='fixed';a0.style.opacity='0';document.body.appendChild(a0);a0.select();a0.setSelectionRange(0,t.length);ok=document.execCommand('copy');a0.remove()}catch(e){}
+  if(ok){toast('Mesej disalin');return}
   function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){},fb)}else fb();
   toast('Mesej disalin');
 }
-function cp(i){copyText(D.depts[i].msg);mark(i)}
+function cp(i){if(!D||!D.depts[i]){toast('Data belum siap, tekan Refresh');return}copyText(D.depts[i].msg);mark(i)}
 function copyAll(){if(!D)return;copyText(D.depts.map(function(x){return x.msg}).join('\n\n'))}
 function search(){
   var q=$('q').value.replace(/\D/g,'');var r=$('res');
