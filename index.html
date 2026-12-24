@@ -74,7 +74,7 @@ select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid
 <main id="vSc" style="display:none">
   <div class="pf" id="pf"></div>
   <input id="scq" placeholder="Cari SC / item…" oninput="drawSc()">
-  <div class="btns" style="margin:-4px 0 10px"><button class="b-ghost" onclick="tog(1)">Buka semua</button><button class="b-ghost" onclick="tog(0)">Tutup semua</button><button class="b-ghost" onclick="loadBysc()">⟳ Refresh</button></div>
+  <div class="btns" style="margin:-4px 0 10px"><button class="b-ghost" onclick="togAll(1)">Buka semua</button><button class="b-ghost" onclick="togAll(0)">Tutup semua</button><button class="b-ghost" onclick="loadBysc()">⟳ Refresh</button></div>
   <div id="scBox"><p class="empty">Memuatkan…</p></div>
   <p class="empty" id="scAt"></p>
 </main>
@@ -232,7 +232,7 @@ function drawSc(){if(!BY)return;var q=($('scq').value||'').toLowerCase().trim(),
       +(pc?'<span><span class="pb"><i style="width:'+Math.min(100,pn)+'%"></i></span>'+esc(pc)+'</span>':'')+(b.prio?'<span class="badge">'+esc(b.prio)+'</span>':'')
       +'</div></div><div class="scb">'+body+'</div></div>'});
   $('scBox').innerHTML=h||'<p class="empty">Tiada SC.</p>'}
-function tog(o){[].forEach.call(document.querySelectorAll('.sc'),function(e){e.classList.toggle('cl',!o)})}
+function togAll(o){[].forEach.call(document.querySelectorAll('.sc'),function(e){e.classList.toggle('cl',!o)})}
 function editIt(i){var it=BYIT[i],pw=it.dept=='PURCHASE & WAREHOUSE';
   modal('<h3 style="font-size:15px">'+esc(it.item)+'</h3><p class="empty" style="margin:0 0 8px">'+esc(it.sc)+'</p><div class="ei" id="eiB" style="border:0;padding:0">'
    +'<div class="row2"><div><label class="fl">'+(pw?'ETO':'ETS')+'</label>'+dIn('eEts',it.ets)+'</div><div><label class="fl">Status</label>'+sSel('eS1',it.s1)+'</div></div>'
