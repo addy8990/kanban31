@@ -59,6 +59,7 @@ select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid
 .row2{display:flex;gap:8px}.row2>div{flex:1;min-width:0}
 .ir{background:#ecfdf3;border:1px solid #86efac;border-left:5px solid #16a34a;border-radius:12px;padding:12px;margin-bottom:10px;position:relative}.ir h4{color:#15803d!important}.ir input,.ir select{background:#fff}
 .dtabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px;margin-top:6px}.dtabs button{flex:0 0 auto;background:#fff;color:#9a3412;border:1px solid #fdba74;padding:7px 11px;font-size:13px;border-radius:99px}.dtabs button b{background:#fde3cc;border-radius:99px;padding:0 6px;margin-left:3px;font-size:11px}.dtabs button.on{background:#c2410c;color:#fff;border-color:#c2410c}.dtabs button.on b{background:rgba(255,255,255,.25)}.dtabs button.z{opacity:.45}
+.jt{font-size:12px;color:var(--mut);font-weight:600;margin-bottom:6px}.jbg{display:inline-block;padding:1px 10px;border-radius:99px;font-weight:700;margin-left:4px;color:#fff;background:#888}.jb-RSC{background:#db2626}.jb-Baru{background:#199a4c}.jb-Add-on{background:#f27f00}
 .newh{margin:22px 0 10px;padding:9px 12px;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;font-size:14px}.newh small{display:block;font-weight:400;opacity:.9;font-size:12px}
 #aExW summary{background:#c2410c;color:#fff!important;padding:9px 12px!important;border-radius:10px}
 .ir .x{position:absolute;right:8px;top:8px;background:transparent;color:var(--mut);border:1px solid var(--line);padding:2px 9px}
@@ -199,7 +200,7 @@ function loadItems(k){EXK=k+(DEF?'D':'');$('aEx').innerHTML='<p class="empty">Me
   var kk=EXK;fetch(API+'?api=items&pin='+encodeURIComponent(PIN)+'&sc='+encodeURIComponent(k)+'&defect='+(DEF?1:0)+'&t='+Date.now()).then(function(r){return r.json()}).then(function(d){if(kk!=EXK)return;if(d.error)throw new Error(d.error);EXI=d.items||[];
     if(!EXI.length){$('aEx').innerHTML='<p class="empty">Tiada item lagi untuk SC ini.</p>';return}
     var T={};DEPT.forEach(function(x){T[x[0]]=x[1]});
-    $('aEx').innerHTML=EXI.map(function(it,i){var pw=it.dept=='PURCHASE & WAREHOUSE';return '<div class="ei" id="ei'+i+'" data-d="'+esc(it.dept)+'">'+diRow(it)
+    $('aEx').innerHTML=EXI.map(function(it,i){var pw=it.dept=='PURCHASE & WAREHOUSE';return '<div class="ei" id="ei'+i+'" data-d="'+esc(it.dept)+'"><div class="jt">Jenis: '+(it.jenis?'<span class="jbg jb-'+esc(it.jenis)+'">'+esc(it.jenis)+'</span>':'<span class="empty">–</span>')+(it.update?'<span class="empty" style="float:right">UPDATE '+esc(it.update)+'</span>':'')+'</div>'+diRow(it)
       +'<div class="row2"><div><label class="fl">'+(pw?'ETO':'ETS')+'</label>'+dIn('eEts',it.ets)+'</div><div><label class="fl">Status</label>'+sSel('eS1',it.s1)+'</div></div>'
       +'<div class="row2"><div><label class="fl">'+(pw?'ETA':'ETD')+'</label>'+dIn('eEtd',it.etd)+'</div><div><label class="fl">Status</label>'+sSel('eS2',it.s2)+'</div></div>'
       +'<label class="fl">Remark</label><input class="eRem" list="remList" value="'+esc(it.remark)+'">'
