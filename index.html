@@ -85,7 +85,7 @@ select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid
   <input id="aSc" list="scList" placeholder="Taip nombor SC, contoh 935 atau SC-01001 P2" oninput="scPick()" autocomplete="off">
   <datalist id="scList"></datalist><datalist id="remList"><option>Tulis keluar</option><option>Order</option><option>ukur</option><option>check</option></datalist>
   <div class="scinfo" id="aInfo">Pilih atau taip nombor SC.</div>
-  <details id="aExW" open style="display:none"><summary>✏️ Item sedia ada – edit tarikh / status</summary><div id="aEx"></div></details>
+  <details id="aExW" open style="display:none"><summary>✏️ Item sedia ada – edit jabatan, item, tarikh / status</summary><div id="aEx"></div></details>
   <div id="aNew" style="display:none"><label class="fl">SC baru – maklumat (End date &amp; set)</label><input id="aTitle" placeholder="(End date: 05/01) - A, B, C"></div>
   <div id="aRows"></div>
   <div class="btns" style="margin-bottom:12px"><button class="b-ghost" onclick="addRow()">+ Tambah baris</button></div>
@@ -181,18 +181,20 @@ function ymd(t){var m=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec((t||'').trim
 function dIn(cls,v){var d=v?ymd(v):'';return d===null?'<input class="'+cls+'" value="'+esc(v)+'" placeholder="d/m">':'<input class="'+cls+'" type="date" value="'+d+'">'}
 function sSel(cls,v){var o=['Pending','Done','Hold','Balik'];if(v&&o.indexOf(v)<0)o.unshift(v);return '<select class="'+cls+'"><option value=""></option>'+o.map(function(x){return '<option'+(x==v?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select>'}
 function rd(el){if(!el)return'';return el.type=='date'?dm(el.value):el.value.trim()}
+function dSel(v){return '<select class="eDept">'+DEPT.map(function(x){return '<option value="'+x[0]+'"'+(x[0]==v?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>'}
+function diRow(it){return '<div class="row2"><div style="flex:0 0 38%"><label class="fl">Jabatan</label>'+dSel(it.dept)+'</div><div><label class="fl">Item</label><input class="eItem" value="'+esc(it.item)+'"></div></div>'}
 function loadItems(k){EXK=k+(DEF?'D':'');$('aEx').innerHTML='<p class="empty">Memuatkan item…</p>';$('aExW').style.display='block';
   var kk=EXK;fetch(API+'?api=items&pin='+encodeURIComponent(PIN)+'&sc='+encodeURIComponent(k)+'&defect='+(DEF?1:0)+'&t='+Date.now()).then(function(r){return r.json()}).then(function(d){if(kk!=EXK)return;if(d.error)throw new Error(d.error);EXI=d.items||[];
     if(!EXI.length){$('aEx').innerHTML='<p class="empty">Tiada item lagi untuk SC ini.</p>';return}
     var T={};DEPT.forEach(function(x){T[x[0]]=x[1]});
-    $('aEx').innerHTML=EXI.map(function(it,i){var pw=it.dept=='PURCHASE & WAREHOUSE';return '<div class="ei" id="ei'+i+'"><div class="eh"><small>'+esc(T[it.dept]||it.dept)+'</small> · '+esc(it.item)+(it.jenis?' <span class="empty">('+esc(it.jenis)+')</span>':'')+'</div>'
+    $('aEx').innerHTML=EXI.map(function(it,i){var pw=it.dept=='PURCHASE & WAREHOUSE';return '<div class="ei" id="ei'+i+'">'+diRow(it)
       +'<div class="row2"><div><label class="fl">'+(pw?'ETO':'ETS')+'</label>'+dIn('eEts',it.ets)+'</div><div><label class="fl">Status</label>'+sSel('eS1',it.s1)+'</div></div>'
       +'<div class="row2"><div><label class="fl">'+(pw?'ETA':'ETD')+'</label>'+dIn('eEtd',it.etd)+'</div><div><label class="fl">Status</label>'+sSel('eS2',it.s2)+'</div></div>'
       +'<label class="fl">Remark</label><input class="eRem" list="remList" value="'+esc(it.remark)+'">'
       +'<button class="b-acc" onclick="saveEdit('+i+')">💾 Simpan perubahan</button></div>'}).join('')})
    .catch(function(e){$('aEx').innerHTML='<p class="empty">Ralat: '+esc(e.message)+'</p>'})}
 function saveEdit(i){var it=EXI[i],d=$('ei'+i),q=function(c){return d.querySelector(c)};
-  var nv={ets:rd(q('.eEts')),s1:q('.eS1').value,etd:rd(q('.eEtd')),s2:q('.eS2').value,remark:q('.eRem').value.trim()},ch={},n=0;
+  var nv={dept:q('.eDept').value,item:q('.eItem').value.trim(),ets:rd(q('.eEts')),s1:q('.eS1').value,etd:rd(q('.eEtd')),s2:q('.eS2').value,remark:q('.eRem').value.trim()},ch={},n=0;if(!nv.item){toast('Item tak boleh kosong');return}
   Object.keys(nv).forEach(function(f){if((nv[f]||'')!=(it[f]||'')&&!(it[f]&&ymd(it[f])&&nv[f]&&ymd(nv[f])==ymd(it[f]))){ch[f]=nv[f];n++}});
   if(!n){toast('Tiada perubahan');return}
   d.className='ei sv';
@@ -236,13 +238,13 @@ function drawSc(){if(!BY)return;var q=($('scq').value||'').toLowerCase().trim(),
   $('scBox').innerHTML=h||'<p class="empty">Tiada SC.</p>'}
 function togAll(o){[].forEach.call(document.querySelectorAll('.sc'),function(e){e.classList.toggle('cl',!o)})}
 function editIt(i){var it=BYIT[i],pw=it.dept=='PURCHASE & WAREHOUSE';
-  modal('<h3 style="font-size:15px">'+esc(it.item)+'</h3><p class="empty" style="margin:0 0 8px">'+esc(it.sc)+'</p><div class="ei" id="eiB" style="border:0;padding:0">'
+  modal('<h3 style="font-size:15px">'+esc(it.item)+'</h3><p class="empty" style="margin:0 0 8px">'+esc(it.sc)+'</p><div class="ei" id="eiB" style="border:0;padding:0">'+diRow(it)
    +'<div class="row2"><div><label class="fl">'+(pw?'ETO':'ETS')+'</label>'+dIn('eEts',it.ets)+'</div><div><label class="fl">Status</label>'+sSel('eS1',it.s1)+'</div></div>'
    +'<div class="row2"><div><label class="fl">'+(pw?'ETA':'ETD')+'</label>'+dIn('eEtd',it.etd)+'</div><div><label class="fl">Status</label>'+sSel('eS2',it.s2)+'</div></div>'
    +'<div class="row2"><div><label class="fl">Jenis</label><select class="eJ">'+['','RSC','Baru','Add-on'].map(function(x){return '<option'+(x==it.jenis?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div><div><label class="fl">Remark</label><input class="eRem" list="remList" value="'+esc(it.remark)+'"></div></div>'
    +'<div class="btns" style="margin-top:10px"><button class="b-acc" style="flex:1" onclick="saveBy('+i+')">💾 Simpan</button><button class="b-ghost" onclick="closeM()">Batal</button></div></div>')}
 function saveBy(i){var it=BYIT[i],d=$('eiB'),q=function(c){return d.querySelector(c)};
-  var nv={ets:rd(q('.eEts')),s1:q('.eS1').value,etd:rd(q('.eEtd')),s2:q('.eS2').value,jenis:q('.eJ').value,remark:q('.eRem').value.trim()},ch={},n=0;
+  var nv={dept:q('.eDept').value,item:q('.eItem').value.trim(),ets:rd(q('.eEts')),s1:q('.eS1').value,etd:rd(q('.eEtd')),s2:q('.eS2').value,jenis:q('.eJ').value,remark:q('.eRem').value.trim()},ch={},n=0;if(!nv.item){toast('Item tak boleh kosong');return}
   Object.keys(nv).forEach(function(f){if((nv[f]||'')!=(it[f]||'')&&!(it[f]&&ymd(it[f])&&nv[f]&&ymd(nv[f])==ymd(it[f]))){ch[f]=nv[f];n++}});
   if(!n){closeM();return}
   modal('<h3>Sedang simpan…</h3>');
