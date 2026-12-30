@@ -57,7 +57,9 @@ button,.btn{appearance:none;border:0;border-radius:9px;padding:10px 14px;font-we
 .fl{display:block;font-size:12px;color:var(--mut);margin:0 0 4px;font-weight:600}
 select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px;margin-bottom:10px;font-family:inherit}
 .row2{display:flex;gap:8px}.row2>div{flex:1;min-width:0}
-.ir{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;position:relative}
+.ir{background:#ecfdf3;border:1px solid #86efac;border-left:5px solid #16a34a;border-radius:12px;padding:12px;margin-bottom:10px;position:relative}.ir h4{color:#15803d!important}.ir input,.ir select{background:#fff}
+.newh{margin:22px 0 10px;padding:9px 12px;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;font-size:14px}.newh small{display:block;font-weight:400;opacity:.9;font-size:12px}
+#aExW summary{background:#c2410c;color:#fff!important;padding:9px 12px!important;border-radius:10px}
 .ir .x{position:absolute;right:8px;top:8px;background:transparent;color:var(--mut);border:1px solid var(--line);padding:2px 9px}
 .ir h4{margin:0 0 8px;font-size:13px;color:var(--acc)}
 .scinfo{font-size:13px;margin:-4px 0 12px;padding:8px 10px;border-radius:8px;background:#fff3e8;border:1px dashed var(--line)}
@@ -87,9 +89,10 @@ select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid
   <div class="scinfo" id="aInfo">Pilih atau taip nombor SC.</div>
   <details id="aExW" open style="display:none"><summary>✏️ Item sedia ada – edit jabatan, item, tarikh / status</summary><div id="aEx"></div></details>
   <div id="aNew" style="display:none"><label class="fl">SC baru – maklumat (End date &amp; set)</label><input id="aTitle" placeholder="(End date: 05/01) - A, B, C"></div>
+  <div class="newh">➕ Tambah item baru <small>(belum ada dalam Sheet – tekan Simpan ke Sheet)</small></div>
   <div id="aRows"></div>
   <div class="btns" style="margin-bottom:12px"><button class="b-ghost" onclick="addRow()">+ Tambah baris</button></div>
-  <button class="b-acc" style="width:100%;padding:14px" onclick="saveItems()">💾 Simpan ke Sheet</button>
+  <button class="b-acc" style="width:100%;padding:14px;background:#16a34a" onclick="saveItems()">💾 Simpan ke Sheet</button>
   <p class="empty">Setiap item akan masuk ke bahagian jabatan masing-masing dalam tab Outstanding, di bawah SC yang sama (SC baru akan dibuat kalau belum ada). Status bermula Pending, UPDATE = tarikh hari ini. Tab By SC akan ikut sendiri.</p>
 </main>
 <div class="foot" id="fUpd"><div class="in">
