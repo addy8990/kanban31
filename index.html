@@ -61,6 +61,7 @@ select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid
 .dtabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px;margin-top:6px}.dtabs button{flex:0 0 auto;background:#fff;color:#9a3412;border:1px solid #fdba74;padding:7px 11px;font-size:13px;border-radius:99px}.dtabs button b{background:#fde3cc;border-radius:99px;padding:0 6px;margin-left:3px;font-size:11px}.dtabs button.on{background:#c2410c;color:#fff;border-color:#c2410c}.dtabs button.on b{background:rgba(255,255,255,.25)}.dtabs button.z{opacity:.45}
 .jt{font-size:12px;color:var(--mut);font-weight:600;margin-bottom:6px}.jbg{display:inline-block;padding:1px 10px;border-radius:99px;font-weight:700;margin-left:4px;color:#fff;background:#888}.jb-RSC{background:#db2626}.jb-Baru{background:#199a4c}.jb-Add-on{background:#f27f00}
 .b-del{background:#fff;color:#b91c1c;border:1px solid #fca5a5}.ei .b-del{width:auto!important;flex:0 0 auto}
+.sab{position:sticky;bottom:10px;z-index:4;margin-top:8px}.sab button{width:100%;padding:14px;background:#b45309;box-shadow:0 4px 14px rgba(120,40,0,.35);font-size:15px}.ei.chg{border:2px solid #f59e0b;background:#fffbeb}
 .newh{margin:22px 0 10px;padding:9px 12px;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;font-size:14px}.newh small{display:block;font-weight:400;opacity:.9;font-size:12px}
 #aExW summary{background:#c2410c;color:#fff!important;padding:9px 12px!important;border-radius:10px}
 .ir .x{position:absolute;right:8px;top:8px;background:transparent;color:var(--mut);border:1px solid var(--line);padding:2px 9px}
@@ -90,7 +91,7 @@ select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid
   <input id="aSc" list="scList" placeholder="Taip nombor SC, contoh 935 atau SC-01001 P2" oninput="scPick()" autocomplete="off">
   <datalist id="scList"></datalist><datalist id="remList"><option>Tulis keluar</option><option>Order</option><option>ukur</option><option>check</option></datalist>
   <div class="scinfo" id="aInfo">Pilih atau taip nombor SC.</div>
-  <details id="aExW" open style="display:none"><summary>✏️ Item sedia ada – edit jabatan, item, tarikh / status</summary><div id="aEx"></div></details>
+  <details id="aExW" open style="display:none"><summary>✏️ Item sedia ada – edit jabatan, item, tarikh / status</summary><div id="aEx" oninput="markDirty()" onchange="markDirty()"></div><div id="sab" class="sab" style="display:none"><button onclick="saveAllEdits()">💾 Simpan semua perubahan (<span id="dN">0</span> item)</button></div></details>
   <div id="aNew" style="display:none"><label class="fl">SC baru – maklumat (End date &amp; set)</label><input id="aTitle" placeholder="(End date: 05/01) - A, B, C"></div>
   <div class="newh">➕ Tambah item baru <small>(belum ada dalam Sheet – tekan Simpan ke Sheet)</small></div>
   <div id="aRows"></div>
@@ -213,8 +214,22 @@ function loadItems(k){EXK=k+(DEF?'D':'');$('aEx').innerHTML='<p class="empty">Me
       +'<div class="row2"><div><label class="fl">'+(pw?'ETO':'ETS')+'</label>'+dIn('eEts',it.ets)+'</div><div><label class="fl">Status</label>'+sSel('eS1',it.s1)+'</div></div>'
       +'<div class="row2"><div><label class="fl">'+(pw?'ETA':'ETD')+'</label>'+dIn('eEtd',it.etd)+'</div><div><label class="fl">Status</label>'+sSel('eS2',it.s2)+'</div></div>'
       +'<label class="fl">Remark</label><input class="eRem" list="remList" value="'+esc(it.remark)+'">'
-      +'<div class="btns" style="flex-wrap:nowrap"><button class="b-acc" style="flex:1" onclick="saveEdit('+i+')">💾 Simpan perubahan</button><button class="b-del" onclick="askDel(EXI['+i+'])">🗑️ Padam</button></div></div>'}).join('');exChips()})
+      +'<div class="btns" style="flex-wrap:nowrap"><button class="b-acc" style="flex:1" onclick="saveEdit('+i+')">💾 Simpan perubahan</button><button class="b-del" onclick="askDel(EXI['+i+'])">🗑️ Padam</button></div></div>'}).join('');exChips();markDirty()})
    .catch(function(e){$('aEx').innerHTML='<p class="empty">Ralat: '+esc(e.message)+'</p>'})}
+function exCh(i){var it=EXI[i],d=$('ei'+i);if(!d)return null;var q=function(c){return d.querySelector(c)};
+  var nv={dept:q('.eDept').value,item:q('.eItem').value.trim(),ets:rd(q('.eEts')),s1:q('.eS1').value,etd:rd(q('.eEtd')),s2:q('.eS2').value,remark:q('.eRem').value.trim()},ch={},n=0;
+  Object.keys(nv).forEach(function(f){if((nv[f]||'')!=(it[f]||'')&&!(it[f]&&ymd(it[f])&&nv[f]&&ymd(nv[f])==ymd(it[f]))){ch[f]=nv[f];n++}});
+  return n?ch:null}
+function markDirty(){var n=0;EXI.forEach(function(it,i){var d=$('ei'+i);if(!d)return;var c=!!exCh(i);d.classList.toggle('chg',c);if(c)n++});
+  $('dN').textContent=n;$('sab').style.display=n?'block':'none'}
+function saveAllEdits(){var E=[],bad=0;EXI.forEach(function(it,i){var c=exCh(i);if(!c)return;if(c.item!==undefined&&!c.item){bad++;return}E.push({row:it.row,item:it.item,ch:c})});
+  if(bad){toast('Ada item yang kosong – isi dulu');return}if(!E.length){toast('Tiada perubahan');return}
+  modal('<h3>Sedang simpan '+E.length+' item…</h3>');
+  fetch(API,{method:'POST',body:JSON.stringify({pin:PIN,api:'edit',edits:E})}).then(function(r){return r.json()}).then(function(r){
+    BY=null;loadItems(scKey($('aSc').value));load();
+    if(r.error)modal('<h3>Sebahagian disimpan</h3><p>'+esc(r.msg||'')+'</p><p class="empty">'+esc(r.error)+'</p><button onclick="closeM()">Tutup</button>');
+    else{closeM();toast('✅ '+(r.msg||'Disimpan'))}})
+   .catch(function(e){modal('<h3>Ralat</h3><p>'+esc(e.message)+'</p><button onclick="closeM()">Tutup</button>')})}
 function saveEdit(i){var it=EXI[i],d=$('ei'+i),q=function(c){return d.querySelector(c)};
   var nv={dept:q('.eDept').value,item:q('.eItem').value.trim(),ets:rd(q('.eEts')),s1:q('.eS1').value,etd:rd(q('.eEtd')),s2:q('.eS2').value,remark:q('.eRem').value.trim()},ch={},n=0;if(!nv.item){toast('Item tak boleh kosong');return}
   Object.keys(nv).forEach(function(f){if((nv[f]||'')!=(it[f]||'')&&!(it[f]&&ymd(it[f])&&nv[f]&&ymd(nv[f])==ymd(it[f]))){ch[f]=nv[f];n++}});
