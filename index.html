@@ -266,6 +266,7 @@ function drawSc(){if(!BY)return;var q=($('scq').value||'').toLowerCase().trim(),
         +'<span>'+(pw?'ETO':'ETS')+' '+esc(it.ets||'–')+' <span class="s-'+esc(it.s1)+'">'+esc(it.s1)+'</span></span>'
         +'<span>'+(pw?'ETA':'ETD')+' '+esc(it.etd||'–')+' <span class="s-'+esc(it.s2)+'">'+esc(it.s2)+'</span></span>'
         +(it.remark?'<span>📝 '+esc(it.remark)+'</span>':'')+'</div></div>'}).join('')});
+    if(!body&&/tiada outstanding/i.test(b.bil)&&hit)body='<div class="si" style="cursor:default;color:#6b7280">✅ Tiada barang outstanding – SC belum siap, ikut progress Daily Reporting</div>';
     if(!hit&&!body)return;
     var dy=fDays(b.days),pc=fPct(b.prog),pn=parseInt(pc)||0;
     h+='<div class="sc p-'+pk(b.prio)+'"><div class="sch" onclick="this.parentNode.classList.toggle(\'cl\')"><div class="t">'+esc(b.t)+'</div><div class="m">'
